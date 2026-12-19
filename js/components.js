@@ -87,7 +87,6 @@
           <nav class="hidden md:flex items-center gap-7" aria-label="Điều hướng chính">
             ${navItem('index.html', 'Trang chủ', 'home')}
             ${navItem('vehicles.html', 'Thuê xe', 'vehicles')}
-            ${navItem('buy-vehicles.html', 'Mua xe', 'buy')}
             ${navItem('my-bookings.html', 'Đơn của tôi', 'bookings')}
             ${navItem('contact.html', 'Liên hệ', 'contact')}
           </nav>
@@ -105,7 +104,6 @@
           <nav class="flex flex-col gap-1">
             <a href="index.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'home' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Trang chủ</a>
             <a href="vehicles.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'vehicles' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Thuê xe</a>
-            <a href="buy-vehicles.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'buy' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Mua xe</a>
             <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'bookings' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Đơn của tôi</a>
             <a href="contact.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'contact' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Liên hệ</a>
           </nav>
@@ -174,9 +172,7 @@
               <h3 class="text-sm font-semibold text-neutral-900 mb-3">Dịch vụ xe</h3>
               <ul class="space-y-2.5 text-sm text-neutral-600">
                 <li><a href="vehicles.html" class="hover:text-[#10a352]">Thuê xe tự lái</a></li>
-                <li><a href="buy-vehicles.html" class="hover:text-[#10a352]">Mua xe mới & xe lướt</a></li>
-                <li><a href="buy-vehicles.html?installment=1" class="hover:text-[#10a352]">Mua xe trả góp</a></li>
-                <li><a href="my-bookings.html" class="hover:text-[#10a352]">Quản lý đơn thuê & mua</a></li>
+                <li><a href="my-bookings.html" class="hover:text-[#10a352]">Quản lý đơn thuê</a></li>
               </ul>
             </div>
 
@@ -393,7 +389,7 @@
         <nav class="space-y-1">
           ${item('profile.html', 'Thông tin cá nhân', 'info')}
           ${item('profile.html?tab=license', 'GPLX & CCCD', 'license')}
-          ${item('my-bookings.html', 'Đơn thuê & mua', 'bookings')}
+          ${item('my-bookings.html', 'Đơn thuê', 'bookings')}
           ${item('profile.html?tab=favorites', 'Xe yêu thích', 'favorites')}
           ${item('profile.html?tab=password', 'Đổi mật khẩu', 'password')}
         </nav>
