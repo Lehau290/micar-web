@@ -858,6 +858,17 @@ window.MICAR_DATA = {
     joined: '03/2025',
   },
 
+  seededUsers: [
+    { id: 'user-le-trung-hau', fullName: 'Lê Trung Hậu', email: 'le.trung.hau@micar.local', phone: '09000000001', password: '123456' },
+    { id: 'user-tran-van-tu', fullName: 'Trần Văn Tú', email: 'tran.van.tu@micar.local', phone: '09000000002', password: '123456' },
+    { id: 'user-le-duong-hoang-hai', fullName: 'Lê Dương Hoàng Hải', email: 'le.duong.hoang.hai@micar.local', phone: '09000000003', password: '123456' },
+    { id: 'user-phan-van-hop', fullName: 'Phan Văn Hợp', email: 'phan.van.hop@micar.local', phone: '09000000004', password: '123456' },
+  ].map((user) => ({
+    ...user,
+    gender: 'Khác', dob: '', address: '', cccd: '', licenseNumber: '',
+    licenseClass: 'B2', licenseDate: '', licenseVerified: false, joined: '12/2026',
+  })),
+
   seedBookings: [
     {
       id: 'MC-261210-3104',

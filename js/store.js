@@ -35,10 +35,17 @@
   // Ensure users DB has demo account
   function getUsersDB() {
     const db = readJSON(KEYS.USERS_DB, null);
-    if (db && Array.isArray(db) && db.length) return db;
-    const initial = [window.MICAR_DATA.demoUser];
-    writeJSON(KEYS.USERS_DB, initial);
-    return initial;
+    const users = db && Array.isArray(db) ? db : [window.MICAR_DATA.demoUser];
+    const defaults = window.MICAR_DATA.seededUsers || [];
+    let changed = !db || !Array.isArray(db);
+    defaults.forEach((seededUser) => {
+      if (!users.some((user) => user.id === seededUser.id || user.email === seededUser.email)) {
+        users.push(seededUser);
+        changed = true;
+      }
+    });
+    if (changed) writeJSON(KEYS.USERS_DB, users);
+    return users;
   }
 
   // Escape HTML to avoid XSS when rendering user inputs
@@ -187,9 +194,10 @@
     const idNorm = String(identifier || '').trim().toLowerCase().replace(/\s+/g, '');
     const users = getUsersDB();
     const found = users.find((u) => {
-      const emailMatch = u.email.toLowerCase() === idNorm;
-      const phoneMatch = u.phone.replace(/\s+/g, '') === idNorm;
-      return (emailMatch || phoneMatch) && u.password === password;
+      const emailMatch = (u.email || '').toLowerCase() === idNorm;
+      const phoneMatch = (u.phone || '').replace(/\s+/g, '') === idNorm;
+      const nameMatch = (u.fullName || '').toLowerCase().replace(/\s+/g, '') === idNorm;
+      return (emailMatch || phoneMatch || nameMatch) && u.password === password;
     });
     if (!found) {
       return { ok: false, message: 'Email/số điện thoại hoặc mật khẩu không đúng.' };
