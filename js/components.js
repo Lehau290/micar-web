@@ -5,8 +5,6 @@
   const ICONS = {
     pin: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>`,
     star: `<svg class="w-4 h-4 shrink-0 text-amber-400 fill-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.96a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.447a1 1 0 0 0-.364 1.118l1.287 3.96c.3.921-.755 1.688-1.54 1.118l-3.366-2.447a1 1 0 0 0-1.176 0l-3.366 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.96a1 1 0 0 0-.364-1.118L2.063 9.387c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.96Z"/></svg>`,
-    heart: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/></svg>`,
-    heartFilled: `<svg class="w-4 h-4 fill-red-500 text-red-500" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/></svg>`,
     bolt: `<svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0 1 12 2v5h4a1 1 0 0 1 .82 1.573l-7 10A1 1 0 0 1 8 18v-5H4a1 1 0 0 1-.82-1.573l7-10a1 1 0 0 1 1.12-.38Z"/></svg>`,
     check: `<svg class="w-4 h-4 shrink-0 text-[#10a352]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>`,
     menu: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>`,
@@ -159,7 +157,7 @@
                 <span class="text-xl font-bold tracking-tight text-neutral-900">MiCar</span>
               </a>
               <p class="text-sm text-neutral-600 leading-relaxed mb-4">
-                Nền tảng mua bán và cho thuê xe ô tô minh bạch, nhanh gọn tại TP.HCM, Hà Nội, Đà Nẵng và Đà Lạt.
+                Nền tảng thuê xe tự lái minh bạch, nhanh gọn tại TP.HCM, Hà Nội, Đà Nẵng và Đà Lạt.
               </p>
               <div class="text-sm text-neutral-700 space-y-1">
                 <p><span class="font-semibold">Tổng đài:</span> 1900 6868 (07:00 – 22:00)</p>
@@ -258,94 +256,6 @@
     `;
   }
 
-  function renderSaleCarCard(car) {
-    const detailHref = `buy-detail.html?id=${encodeURIComponent(car.id)}`;
-    const imgSrc = (car.images && car.images[0]) || '';
-    const isNew = car.condition === 'new';
-    const monthly = car.installmentAvailable
-      ? window.MiCar.calcMonthlyInstallment(car.price, car.minDownPaymentPercent || 30, 60)
-      : 0;
-
-    return `
-      <article class="car-card bg-white border border-neutral-200 rounded-xl overflow-hidden flex flex-col">
-        <div class="relative aspect-[4/3] bg-neutral-100 overflow-hidden">
-          <a href="${detailHref}" class="block w-full h-full">
-            <img
-              src="${esc(imgSrc)}"
-              alt="${esc(car.name)}"
-              loading="lazy"
-              class="car-thumb w-full h-full object-cover"
-              onerror="this.src='https://placehold.co/640x480/f3f4f6/6b7280?text=${encodeURIComponent(car.brand)}'"
-            />
-          </a>
-          <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-              isNew ? 'bg-[#10a352] text-white' : 'bg-neutral-900/85 text-white'
-            }">${esc(car.conditionLabel)}</span>
-            ${car.inspectionPassed ? `<span class="px-2 py-0.5 rounded-md bg-white/95 text-neutral-800 text-[11px] font-medium">Đã kiểm định</span>` : ''}
-          </div>
-        </div>
-
-        <a href="${detailHref}" class="p-3.5 flex flex-col flex-1">
-          <div class="flex flex-wrap items-center gap-1.5 mb-2">
-            <span class="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 text-[11px] font-medium">${car.year}</span>
-            <span class="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 text-[11px] font-medium">${isNew ? '0 km' : car.odo.toLocaleString('vi-VN') + ' km'}</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-50 text-[#0d8a44] text-[11px] font-medium">${esc(car.transmission)}</span>
-          </div>
-
-          <h3 class="text-[15px] font-bold text-neutral-900 leading-snug mb-1.5 line-clamp-1">${esc(car.name)}</h3>
-
-          <div class="flex items-center gap-1 text-xs text-neutral-500 mb-3">
-            ${ICONS.pin}
-            <span class="truncate">${esc(car.district)}, ${esc(car.city)}</span>
-          </div>
-
-          <div class="mt-auto pt-2.5 border-t border-neutral-100 flex items-end justify-between gap-2">
-            <div class="text-xs text-neutral-500 leading-tight">
-              ${
-                monthly
-                  ? `<span class="block text-[11px]">Trả góp từ</span><span class="font-semibold text-neutral-800">${window.MiCar.formatShortPrice(monthly)}/th</span>`
-                  : `<span>${esc(car.fuel)}</span>`
-              }
-            </div>
-            <div class="text-right leading-tight">
-              ${car.originalPrice > car.price ? `<span class="block text-[11px] text-neutral-400 line-through">${window.MiCar.formatSalePrice(car.originalPrice)}</span>` : ''}
-              <span class="text-base font-bold text-[#10a352]">${window.MiCar.formatSalePrice(car.price)}</span>
-            </div>
-          </div>
-        </a>
-      </article>
-    `;
-  }
-
-  function bindFavoriteButtons(root = document, onToggle = null) {
-    root.querySelectorAll('[data-fav-btn]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const carId = btn.getAttribute('data-fav-btn');
-        const nowFav = window.MiCar.toggleFavorite(carId);
-        btn.innerHTML = nowFav ? ICONS.heartFilled : ICONS.heart;
-        btn.setAttribute('aria-label', nowFav ? 'Bỏ yêu thích' : 'Lưu xe yêu thích');
-        if (typeof onToggle === 'function') onToggle(carId, nowFav);
-      });
-    });
-  }
-
-  function bindSaleFavoriteButtons(root = document, onToggle = null) {
-    root.querySelectorAll('[data-sale-fav-btn]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const carId = btn.getAttribute('data-sale-fav-btn');
-        const nowFav = window.MiCar.toggleSaleFavorite(carId);
-        btn.innerHTML = nowFav ? ICONS.heartFilled : ICONS.heart;
-        btn.setAttribute('aria-label', nowFav ? 'Bỏ yêu thích' : 'Lưu xe yêu thích');
-        if (typeof onToggle === 'function') onToggle(carId, nowFav);
-      });
-    });
-  }
-
   function renderAccountSidebar(activeTab) {
     const user = window.MiCar.getCurrentUser();
     if (!user) return '';
@@ -402,9 +312,6 @@
     renderHeader,
     renderFooter,
     renderCarCard,
-    renderSaleCarCard,
-    bindFavoriteButtons,
-    bindSaleFavoriteButtons,
     renderAccountSidebar,
     statusMeta,
   };

@@ -307,7 +307,6 @@
       } else {
         empty.classList.add('hidden');
         grid.innerHTML = pageItems.map((c) => MiCarUI.renderCarCard(c, dateQuery)).join('');
-        MiCarUI.bindFavoriteButtons(grid);
       }
 
       // Render pagination

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đơn thuê & mua xe của tôi — MiCar</title>
+  <title>Đơn thuê xe của tôi — MiCar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -14,7 +14,7 @@
     <nav class="text-xs text-neutral-500 mb-4" aria-label="Breadcrumb">
       <a href="index.html" class="hover:text-neutral-900">Trang chủ</a>
       <span class="mx-1.5">/</span>
-      <span class="text-neutral-800 font-medium">Đơn thuê & mua xe</span>
+      <span class="text-neutral-800 font-medium">Đơn thuê xe</span>
     </nav>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -25,21 +25,13 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
               <h1 class="text-xl font-bold text-neutral-900">Đơn của tôi</h1>
-              <p class="text-sm text-neutral-600">Theo dõi đơn thuê xe tự lái, lịch hẹn xem xe và yêu cầu đặt mua.</p>
+              <p class="text-sm text-neutral-600">Theo dõi các đơn thuê xe tự lái của bạn.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <a href="vehicles.html" class="px-3.5 py-2 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-xs font-semibold">
                 + Thuê xe mới
               </a>
-              <a href="buy-vehicles.html" class="px-3.5 py-2 rounded-lg border border-neutral-300 hover:border-neutral-400 text-neutral-800 text-xs font-semibold">
-                + Mua xe
-              </a>
             </div>
-          </div>
-
-          <div class="flex items-center gap-2 border-b border-neutral-200 mb-4" id="mode-tabs">
-            <button type="button" data-mode="rent" class="px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors">Đơn thuê xe</button>
-            <button type="button" data-mode="buy" class="px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors">Đơn mua / Lịch xem xe</button>
           </div>
 
           <div id="status-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -108,136 +100,10 @@
       { key: 'cancelled', label: 'Đã hủy' },
     ];
 
-    const urlParams = new URLSearchParams(window.location.search);
-    let viewMode = urlParams.get('tab') === 'buy' ? 'buy' : 'rent';
     let activeTab = 'all';
     let pendingCancelId = null;
 
-    function updateModeTabs() {
-      const rentCount = MiCar.getBookings().length;
-      const buyCount = MiCar.getPurchaseOrders().length;
-      document.querySelectorAll('#mode-tabs [data-mode]').forEach((btn) => {
-        const isBuy = btn.dataset.mode === 'buy';
-        const active = btn.dataset.mode === viewMode;
-        btn.textContent = isBuy ? `Đơn mua / Lịch xem xe (${buyCount})` : `Đơn thuê xe (${rentCount})`;
-        btn.className = active
-          ? 'px-4 py-2.5 text-sm font-semibold border-b-2 border-[#10a352] text-[#10a352] transition-colors whitespace-nowrap'
-          : 'px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 transition-colors whitespace-nowrap';
-      });
-    }
-
-    document.querySelectorAll('#mode-tabs [data-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        viewMode = btn.dataset.mode;
-        activeTab = 'all';
-        render();
-      });
-    });
-
-    function renderBuyOrders() {
-      const all = MiCar.getPurchaseOrders();
-      const buyTabs = [
-        { key: 'all', label: 'Tất cả' },
-        { key: 'pending', label: 'Chờ xác nhận' },
-        { key: 'confirmed', label: 'Đã xác nhận' },
-        { key: 'cancelled', label: 'Đã hủy' },
-      ];
-      const tabsEl = document.getElementById('status-tabs');
-      tabsEl.innerHTML = buyTabs
-        .map((t) => {
-          const count = t.key === 'all' ? all.length : all.filter((o) => o.status === t.key).length;
-          const active = activeTab === t.key;
-          return `
-            <button type="button" data-tab="${t.key}" class="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors ${
-              active ? 'bg-[#10a352] text-white border-[#10a352]' : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-300'
-            }">${t.label} (${count})</button>
-          `;
-        })
-        .join('');
-      tabsEl.querySelectorAll('[data-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeTab = btn.dataset.tab;
-          render();
-        });
-      });
-
-      const filtered = activeTab === 'all' ? all : all.filter((o) => o.status === activeTab);
-      const listEl = document.getElementById('bookings-list');
-      if (!filtered.length) {
-        listEl.innerHTML = `
-          <div class="bg-white border border-neutral-200 rounded-xl p-10 text-center">
-            <p class="font-semibold text-neutral-900 mb-1">Chưa có yêu cầu mua / xem xe nào</p>
-            <p class="text-sm text-neutral-500 mb-4">Khám phá các mẫu xe mới chính hãng và xe lướt đã kiểm định.</p>
-            <a href="buy-vehicles.html" class="inline-block px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold">Xem xe đang bán</a>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = filtered
-        .map((o) => {
-          const car = MiCar.getSaleCarById(o.carId) || (MICAR_DATA.saleVehicles || [])[0];
-          const st = MiCarUI.statusMeta(o.status);
-          const canCancel = o.status === 'pending' || o.status === 'confirmed';
-          const reqLabel = o.requestType === 'purchase' ? 'Đặt cọc mua xe' : 'Hẹn xem / lái thử';
-          return `
-            <article class="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-neutral-100">
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span class="font-bold text-neutral-900">Mã yêu cầu: ${esc(o.id)}</span>
-                  <span class="text-neutral-300">•</span>
-                  <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-medium">${reqLabel}</span>
-                  <span class="text-neutral-500">Gửi ngày ${MiCar.formatDateVN(o.createdAt)}</span>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${st.cls}">${st.label}</span>
-              </div>
-
-              <div class="flex flex-col sm:flex-row gap-4">
-                <a href="buy-detail.html?id=${encodeURIComponent(car.id)}" class="sm:w-44 aspect-[4/3] sm:aspect-auto sm:h-28 rounded-lg overflow-hidden bg-neutral-100 shrink-0 block">
-                  <img src="${esc(car.images[0])}" alt="${esc(car.name)}" class="w-full h-full object-cover" />
-                </a>
-                <div class="flex-1 min-w-0 flex flex-col justify-between gap-3">
-                  <div>
-                    <a href="buy-detail.html?id=${encodeURIComponent(car.id)}" class="font-bold text-neutral-900 hover:text-[#10a352] text-base">${esc(car.name)}</a>
-                    <p class="text-xs text-neutral-600 mt-1">
-                      Lịch hẹn xem xe: <span class="font-semibold text-neutral-900">${MiCar.formatDateVN(o.visitDate)} (${esc(o.visitTime || '10:30')})</span>
-                    </p>
-                    <p class="text-xs text-neutral-500 mt-1">
-                      ${esc(car.address)} • ${o.paymentType === 'installment' ? `Trả góp (${o.downPaymentPercent}% / ${o.loanMonths} tháng)` : 'Thanh toán thẳng'}
-                    </p>
-                  </div>
-                  <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <div class="text-sm">
-                      <span class="text-neutral-500">Giá xe: </span>
-                      <span class="font-bold text-[#10a352] text-base">${MiCar.formatSalePrice(o.price)}</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <a href="buy-detail.html?id=${encodeURIComponent(car.id)}" class="px-3.5 py-1.5 rounded-lg border border-neutral-300 hover:border-neutral-400 text-xs font-semibold text-neutral-800">Xem xe</a>
-                      ${canCancel ? `<button type="button" data-cancel-buy-id="${esc(o.id)}" class="px-3.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold">Hủy lịch</button>` : ''}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join('');
-
-      listEl.querySelectorAll('[data-cancel-buy-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          pendingCancelId = btn.dataset.cancelBuyId;
-          document.getElementById('cancel-desc').textContent = `Bạn có chắc muốn hủy yêu cầu ${pendingCancelId}?`;
-          document.getElementById('cancel-dialog').showModal();
-        });
-      });
-    }
-
     function render() {
-      updateModeTabs();
-      if (viewMode === 'buy') {
-        renderBuyOrders();
-        return;
-      }
       const all = MiCar.getBookings();
       const tabsEl = document.getElementById('status-tabs');
       tabsEl.innerHTML = TABS.map((t) => {
@@ -402,13 +268,8 @@
       e.preventDefault();
       if (!pendingCancelId) return;
       const reason = document.getElementById('cancel-reason').value.trim();
-      if (viewMode === 'buy') {
-        MiCar.cancelPurchaseOrder(pendingCancelId, reason);
-        MiCar.showToast(`Đã hủy yêu cầu ${pendingCancelId}`, 'info');
-      } else {
-        MiCar.cancelBooking(pendingCancelId, reason);
-        MiCar.showToast(`Đã hủy đơn thuê ${pendingCancelId}`, 'info');
-      }
+      MiCar.cancelBooking(pendingCancelId, reason);
+      MiCar.showToast(`Đã hủy đơn thuê ${pendingCancelId}`, 'info');
       document.getElementById('cancel-reason').value = '';
       cancelDlg.close();
       render();

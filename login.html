@@ -64,7 +64,6 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="login-password" class="text-xs font-semibold text-neutral-700">Mật khẩu</label>
-              <button id="forgot-btn" type="button" class="text-xs font-medium text-[#10a352] hover:underline">Quên mật khẩu?</button>
             </div>
             <div class="relative">
               <input
@@ -98,13 +97,6 @@
           </button>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-neutral-100">
-          <p class="text-xs text-center text-neutral-500 mb-3">Hoặc đăng nhập nhanh bằng</p>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" data-social="Google" class="h-10 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-sm font-medium text-neutral-700">Google</button>
-            <button type="button" data-social="Facebook" class="h-10 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-sm font-medium text-neutral-700">Facebook</button>
-          </div>
-        </div>
       </div>
     </div>
   </main>
@@ -132,16 +124,6 @@
       const show = pwInput.type === 'password';
       pwInput.type = show ? 'text' : 'password';
       togglePwBtn.textContent = show ? 'Ẩn' : 'Hiện';
-    });
-
-    document.getElementById('forgot-btn').addEventListener('click', () => {
-      MiCar.showToast('Vui lòng liên hệ 1900 6868 hoặc dùng tài khoản dùng thử.', 'info');
-    });
-
-    document.querySelectorAll('[data-social]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        MiCar.showToast(`Đăng nhập ${btn.dataset.social} sẽ được tích hợp khi kết nối backend.`, 'info');
-      });
     });
 
     document.getElementById('login-form').addEventListener('submit', (e) => {
