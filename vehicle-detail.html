@@ -58,7 +58,6 @@
 
     let galleryIdx = 0;
     const images = car.images && car.images.length ? car.images : [''];
-    const isFav = MiCar.isFavorite(car.id);
 
     const bookingState = {
       pickupDate: params.get('pickup') || defaults.pickupDate,
@@ -118,15 +117,6 @@
                   </span>
                 </div>
               </div>
-              <button
-                id="detail-fav-btn"
-                type="button"
-                data-fav-btn="${esc(car.id)}"
-                class="shrink-0 w-10 h-10 rounded-full border border-neutral-200 hover:bg-neutral-50 flex items-center justify-center"
-                aria-label="${isFav ? 'Bỏ yêu thích' : 'Lưu xe yêu thích'}"
-              >
-                ${isFav ? MiCarUI.ICONS.heartFilled : MiCarUI.ICONS.heart}
-              </button>
             </div>
           </div>
 

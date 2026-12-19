@@ -45,7 +45,8 @@
 
     const esc = MiCar.escapeHTML;
     const params = new URLSearchParams(window.location.search);
-    const activeTab = params.get('tab') || 'info';
+    const requestedTab = params.get('tab') || 'info';
+    const activeTab = requestedTab === 'favorites' ? 'info' : requestedTab;
 
     function init() {
       const user = MiCar.getCurrentUser();

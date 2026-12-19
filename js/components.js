@@ -48,7 +48,6 @@
             </div>
             <a href="profile.html" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Thông tin cá nhân</a>
             <a href="my-bookings.html" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Đơn thuê của tôi</a>
-            <a href="profile.html?tab=favorites" class="block px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Xe yêu thích</a>
             <div class="border-t border-neutral-100 mt-1 pt-1">
               <button type="button" data-action="logout" class="w-full text-left px-3.5 py-2 text-sm text-red-600 hover:bg-red-50">Đăng xuất</button>
             </div>
@@ -207,7 +206,6 @@
   }
 
   function renderCarCard(car, queryString = '') {
-    const fav = window.MiCar.isFavorite(car.id);
     const detailHref = `vehicle-detail.html?id=${encodeURIComponent(car.id)}${queryString ? '&' + queryString : ''}`;
     const imgSrc = (car.images && car.images[0]) || '';
 
@@ -223,14 +221,6 @@
               onerror="this.src='https://placehold.co/640x480/f3f4f6/6b7280?text=${encodeURIComponent(car.brand)}'"
             />
           </a>
-          <button
-            type="button"
-            data-fav-btn="${esc(car.id)}"
-            aria-label="${fav ? 'Bỏ yêu thích' : 'Lưu xe yêu thích'}"
-            class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 border border-neutral-200/80 flex items-center justify-center text-neutral-700 hover:bg-white shadow-sm transition-colors"
-          >
-            ${fav ? ICONS.heartFilled : ICONS.heart}
-          </button>
           <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             ${car.discountTag ? `<span class="px-2 py-0.5 rounded-md bg-orange-500 text-white text-[11px] font-semibold">Giảm ${esc(car.discountTag.replace('-', ''))}</span>` : ''}
             ${car.noDeposit ? `<span class="px-2 py-0.5 rounded-md bg-neutral-900/80 text-white text-[11px] font-medium">Miễn thế chấp</span>` : ''}
@@ -269,7 +259,6 @@
   }
 
   function renderSaleCarCard(car) {
-    const fav = window.MiCar.isSaleFavorite(car.id);
     const detailHref = `buy-detail.html?id=${encodeURIComponent(car.id)}`;
     const imgSrc = (car.images && car.images[0]) || '';
     const isNew = car.condition === 'new';
@@ -289,14 +278,6 @@
               onerror="this.src='https://placehold.co/640x480/f3f4f6/6b7280?text=${encodeURIComponent(car.brand)}'"
             />
           </a>
-          <button
-            type="button"
-            data-sale-fav-btn="${esc(car.id)}"
-            aria-label="${fav ? 'Bỏ yêu thích' : 'Lưu xe yêu thích'}"
-            class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 border border-neutral-200/80 flex items-center justify-center text-neutral-700 hover:bg-white shadow-sm transition-colors"
-          >
-            ${fav ? ICONS.heartFilled : ICONS.heart}
-          </button>
           <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${
               isNew ? 'bg-[#10a352] text-white' : 'bg-neutral-900/85 text-white'
@@ -390,7 +371,6 @@
           ${item('profile.html', 'Thông tin cá nhân', 'info')}
           ${item('profile.html?tab=license', 'GPLX & CCCD', 'license')}
           ${item('my-bookings.html', 'Đơn thuê', 'bookings')}
-          ${item('profile.html?tab=favorites', 'Xe yêu thích', 'favorites')}
           ${item('profile.html?tab=password', 'Đổi mật khẩu', 'password')}
         </nav>
         <div class="pt-3 mt-3 border-t border-neutral-100">
