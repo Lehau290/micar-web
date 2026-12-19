@@ -4,7 +4,9 @@
     USER: 'micar_user',
     USERS_DB: 'micar_users_db',
     FAVORITES: 'micar_favorites',
+    SALE_FAVORITES: 'micar_sale_favorites',
     BOOKINGS: 'micar_bookings',
+    PURCHASE_ORDERS: 'micar_purchase_orders',
     REVIEWS: 'micar_reviews',
     MESSAGES: 'micar_contact_messages',
   };
@@ -25,6 +27,9 @@
   // Ensure seeded bookings exist once
   if (!localStorage.getItem(KEYS.BOOKINGS) && window.MICAR_DATA) {
     writeJSON(KEYS.BOOKINGS, window.MICAR_DATA.seedBookings);
+  }
+  if (!localStorage.getItem(KEYS.PURCHASE_ORDERS) && window.MICAR_DATA) {
+    writeJSON(KEYS.PURCHASE_ORDERS, window.MICAR_DATA.seedPurchaseOrders || []);
   }
 
   // Ensure users DB has demo account
@@ -59,6 +64,28 @@
       return fixed + 'tr';
     }
     return Math.round(num / 1000) + 'K';
+  }
+
+  function formatSalePrice(amount) {
+    const num = Number(amount) || 0;
+    if (num >= 1000000000) {
+      const b = num / 1000000000;
+      const fixed = (b % 1 === 0 ? b.toFixed(0) : b.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')).replace('.', ',');
+      return fixed + ' tỷ';
+    }
+    if (num >= 1000000) {
+      return Math.round(num / 1000000).toLocaleString('vi-VN') + ' triệu';
+    }
+    return formatVND(num);
+  }
+
+  function calcMonthlyInstallment(price, downPercent = 30, months = 60, annualRatePercent = 8.9) {
+    const principal = Math.max(0, (Number(price) || 0) * (1 - (Number(downPercent) || 0) / 100));
+    const n = Math.max(1, Number(months) || 12);
+    const r = (Number(annualRatePercent) || 0) / 100 / 12;
+    if (r === 0) return Math.round(principal / n);
+    const factor = Math.pow(1 + r, n);
+    return Math.round((principal * r * factor) / (factor - 1));
   }
 
   function formatDateVN(isoDate) {
@@ -320,6 +347,61 @@
     return (window.MICAR_DATA.vehicles || []).find((c) => c.id === id) || null;
   }
 
+  function getSaleCarById(id) {
+    return (window.MICAR_DATA.saleVehicles || []).find((c) => c.id === id) || null;
+  }
+
+  // Sale favorites
+  function getSaleFavorites() {
+    return readJSON(KEYS.SALE_FAVORITES, ['sale-cx5-2024']);
+  }
+
+  function isSaleFavorite(carId) {
+    return getSaleFavorites().includes(carId);
+  }
+
+  function toggleSaleFavorite(carId) {
+    const list = getSaleFavorites();
+    const exists = list.includes(carId);
+    const next = exists ? list.filter((id) => id !== carId) : [...list, carId];
+    writeJSON(KEYS.SALE_FAVORITES, next);
+    showToast(exists ? 'Đã bỏ xe bán khỏi mục yêu thích' : 'Đã lưu xe bán vào mục yêu thích');
+    return !exists;
+  }
+
+  // Purchase / Test-drive orders
+  function getPurchaseOrders() {
+    return readJSON(KEYS.PURCHASE_ORDERS, []);
+  }
+
+  function createPurchaseOrder(orderData) {
+    const list = getPurchaseOrders();
+    const now = new Date();
+    const yy = String(now.getFullYear()).slice(-2);
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    const order = {
+      ...orderData,
+      id: `MCB-${yy}${mm}${dd}-${rand}`,
+      status: 'pending',
+      createdAt: toISODate(now),
+    };
+    list.unshift(order);
+    writeJSON(KEYS.PURCHASE_ORDERS, list);
+    return order;
+  }
+
+  function cancelPurchaseOrder(orderId, reason) {
+    const list = getPurchaseOrders();
+    const idx = list.findIndex((o) => o.id === orderId);
+    if (idx === -1) return false;
+    list[idx].status = 'cancelled';
+    if (reason) list[idx].cancelReason = reason;
+    writeJSON(KEYS.PURCHASE_ORDERS, list);
+    return true;
+  }
+
   function saveContactMessage(payload) {
     const list = readJSON(KEYS.MESSAGES, []);
     const entry = {
@@ -336,6 +418,8 @@
     escapeHTML,
     formatVND,
     formatShortPrice,
+    formatSalePrice,
+    calcMonthlyInstallment,
     formatDateVN,
     toISODate,
     getDefaultDates,
@@ -351,12 +435,19 @@
     getFavorites,
     isFavorite,
     toggleFavorite,
+    getSaleFavorites,
+    isSaleFavorite,
+    toggleSaleFavorite,
     getBookings,
     createBooking,
     cancelBooking,
+    getPurchaseOrders,
+    createPurchaseOrder,
+    cancelPurchaseOrder,
     getReviewsByCar,
     addReview,
     getCarById,
+    getSaleCarById,
     saveContactMessage,
   };
 })();

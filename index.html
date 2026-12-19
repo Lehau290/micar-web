@@ -25,7 +25,7 @@
             MiCar — Cùng bạn đến mọi hành trình
           </h1>
           <p class="mt-3 text-base sm:text-lg text-white/90 max-w-xl">
-            Thuê xe tự lái và có tài xế toàn quốc. Giá niêm yết rõ ràng, thủ tục nhanh trong 5 phút.
+            Mua bán và cho thuê xe ô tô toàn quốc. Giá niêm yết rõ ràng, kiểm định minh bạch.
           </p>
         </div>
       </div>
@@ -34,7 +34,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
         <div class="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
           <!-- Tabs -->
-          <div class="grid grid-cols-3 border-b border-neutral-200 bg-neutral-50/70" role="tablist">
+          <div class="grid grid-cols-2 sm:grid-cols-4 border-b border-neutral-200 bg-neutral-50/70" role="tablist">
             <button
               type="button"
               role="tab"
@@ -61,6 +61,15 @@
               class="search-tab py-3.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 border-b-2 border-transparent transition-colors"
             >
               Thuê dài hạn
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-mode="buy"
+              aria-selected="false"
+              class="search-tab py-3.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 border-b-2 border-transparent transition-colors"
+            >
+              Mua xe
             </button>
           </div>
 
@@ -109,6 +118,53 @@
               </button>
             </div>
           </form>
+
+          <form id="buy-search-form" class="hidden p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-end">
+            <div class="lg:col-span-4">
+              <label for="buy-city" class="block text-xs font-medium text-neutral-500 mb-1.5">Khu vực xem xe</label>
+              <select
+                id="buy-city"
+                class="w-full h-11 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:border-[#10a352] focus:ring-2 focus:ring-[#10a352]/20 outline-none"
+              >
+                <option value="">Tất cả khu vực</option>
+                <option value="hcm">TP. Hồ Chí Minh</option>
+                <option value="hn">Hà Nội</option>
+                <option value="dn">Đà Nẵng</option>
+                <option value="dl">Đà Lạt</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-3">
+              <label for="buy-condition" class="block text-xs font-medium text-neutral-500 mb-1.5">Tình trạng xe</label>
+              <select
+                id="buy-condition"
+                class="w-full h-11 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:border-[#10a352] focus:ring-2 focus:ring-[#10a352]/20 outline-none"
+              >
+                <option value="">Mới & đã qua sử dụng</option>
+                <option value="new">Mới 100%</option>
+                <option value="used">Đã qua sử dụng (kiểm định)</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-3">
+              <label for="buy-keyword" class="block text-xs font-medium text-neutral-500 mb-1.5">Tên xe / hãng xe</label>
+              <input
+                id="buy-keyword"
+                type="search"
+                placeholder="VD: Vios, CX-5, VF 6..."
+                class="w-full h-11 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:border-[#10a352] focus:ring-2 focus:ring-[#10a352]/20 outline-none"
+              />
+            </div>
+
+            <div class="lg:col-span-2">
+              <button
+                type="submit"
+                class="w-full h-11 px-5 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold transition-colors"
+              >
+                Tìm xe bán
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </section>
@@ -136,6 +192,20 @@
         </a>
       </div>
       <div id="featured-cars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- Xe đang bán nổi bật -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-neutral-900">Xe đang bán nổi bật</h2>
+          <p class="text-sm text-neutral-600 mt-1">Xe mới chính hãng và xe lướt đã kiểm định 160 hạng mục, hỗ trợ trả góp.</p>
+        </div>
+        <a href="buy-vehicles.html" class="text-sm font-semibold text-[#10a352] hover:underline whitespace-nowrap">
+          Xem tất cả →
+        </a>
+      </div>
+      <div id="sale-cars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
     </section>
 
     <!-- Địa điểm nổi bật -->
@@ -296,6 +366,8 @@
 
     // Mode tabs
     let searchMode = 'self';
+    const rentForm = document.getElementById('hero-search-form');
+    const buyForm = document.getElementById('buy-search-form');
     document.querySelectorAll('.search-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         searchMode = tab.dataset.mode;
@@ -306,10 +378,13 @@
             ? 'search-tab py-3.5 text-sm font-semibold text-[#10a352] bg-white border-b-2 border-[#10a352] transition-colors'
             : 'search-tab py-3.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 border-b-2 border-transparent transition-colors';
         });
+        const isBuy = searchMode === 'buy';
+        rentForm.classList.toggle('hidden', isBuy);
+        buyForm.classList.toggle('hidden', !isBuy);
       });
     });
 
-    document.getElementById('hero-search-form').addEventListener('submit', (e) => {
+    rentForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const params = new URLSearchParams();
       const city = document.getElementById('search-city').value;
@@ -318,6 +393,18 @@
       if (returnInput.value) params.set('return', returnInput.value);
       if (searchMode !== 'self') params.set('mode', searchMode);
       window.location.href = 'vehicles.html?' + params.toString();
+    });
+
+    buyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const params = new URLSearchParams();
+      const city = document.getElementById('buy-city').value;
+      const condition = document.getElementById('buy-condition').value;
+      const q = document.getElementById('buy-keyword').value.trim();
+      if (city) params.set('city', city);
+      if (condition) params.set('condition', condition);
+      if (q) params.set('q', q);
+      window.location.href = 'buy-vehicles.html?' + params.toString();
     });
 
     // Render promo cards
@@ -363,6 +450,14 @@
       .map((car) => MiCarUI.renderCarCard(car))
       .join('');
     MiCarUI.bindFavoriteButtons(carsGrid);
+
+    // Render 4 featured sale cars
+    const saleGrid = document.getElementById('sale-cars-grid');
+    saleGrid.innerHTML = (MICAR_DATA.saleVehicles || [])
+      .slice(0, 4)
+      .map((car) => MiCarUI.renderSaleCarCard(car))
+      .join('');
+    MiCarUI.bindSaleFavoriteButtons(saleGrid);
 
     // Render cities
     const cityGrid = document.getElementById('city-grid');

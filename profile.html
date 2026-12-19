@@ -166,25 +166,42 @@
         });
       } else if (activeTab === 'favorites') {
         const favIds = MiCar.getFavorites();
-        const cars = MICAR_DATA.vehicles.filter((v) => favIds.includes(v.id));
+        const rentCars = MICAR_DATA.vehicles.filter((v) => favIds.includes(v.id));
+        const saleFavIds = MiCar.getSaleFavorites();
+        const saleCars = (MICAR_DATA.saleVehicles || []).filter((v) => saleFavIds.includes(v.id));
         content.innerHTML = `
-          <section class="bg-white border border-neutral-200 rounded-xl p-6">
-            <h1 class="text-xl font-bold text-neutral-900 mb-1">Xe yêu thích (${cars.length})</h1>
-            <p class="text-sm text-neutral-600 mb-5">Các mẫu xe bạn đã lưu để xem lại sau.</p>
-            ${
-              cars.length
-                ? `<div id="fav-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cars.map((c) => MiCarUI.renderCarCard(c)).join('')}</div>`
-                : `<div class="py-10 text-center border border-dashed border-neutral-300 rounded-xl">
-                     <p class="text-sm text-neutral-600 mb-3">Bạn chưa lưu mẫu xe nào.</p>
-                     <a href="vehicles.html" class="inline-block px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold">Khám phá danh sách xe</a>
-                   </div>`
-            }
-          </section>
+          <div class="space-y-5">
+            <section class="bg-white border border-neutral-200 rounded-xl p-6">
+              <h1 class="text-xl font-bold text-neutral-900 mb-1">Xe thuê yêu thích (${rentCars.length})</h1>
+              <p class="text-sm text-neutral-600 mb-5">Các mẫu xe tự lái bạn đã lưu để xem lại sau.</p>
+              ${
+                rentCars.length
+                  ? `<div id="fav-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${rentCars.map((c) => MiCarUI.renderCarCard(c)).join('')}</div>`
+                  : `<div class="py-8 text-center border border-dashed border-neutral-300 rounded-xl">
+                       <p class="text-sm text-neutral-600 mb-3">Bạn chưa lưu xe thuê nào.</p>
+                       <a href="vehicles.html" class="inline-block px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold">Khám phá xe cho thuê</a>
+                     </div>`
+              }
+            </section>
+
+            <section class="bg-white border border-neutral-200 rounded-xl p-6">
+              <h2 class="text-xl font-bold text-neutral-900 mb-1">Xe bán đã lưu (${saleCars.length})</h2>
+              <p class="text-sm text-neutral-600 mb-5">Các mẫu xe mới và xe lướt bạn đang quan tâm.</p>
+              ${
+                saleCars.length
+                  ? `<div id="sale-fav-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${saleCars.map((c) => MiCarUI.renderSaleCarCard(c)).join('')}</div>`
+                  : `<div class="py-8 text-center border border-dashed border-neutral-300 rounded-xl">
+                       <p class="text-sm text-neutral-600 mb-3">Bạn chưa lưu xe bán nào.</p>
+                       <a href="buy-vehicles.html" class="inline-block px-4 py-2 rounded-lg bg-[#10a352] text-white text-sm font-semibold">Khám phá xe đang bán</a>
+                     </div>`
+              }
+            </section>
+          </div>
         `;
         const grid = document.getElementById('fav-grid');
-        if (grid) {
-          MiCarUI.bindFavoriteButtons(grid, () => init());
-        }
+        if (grid) MiCarUI.bindFavoriteButtons(grid, () => init());
+        const saleGrid = document.getElementById('sale-fav-grid');
+        if (saleGrid) MiCarUI.bindSaleFavoriteButtons(saleGrid, () => init());
       } else if (activeTab === 'password') {
         content.innerHTML = `
           <section class="bg-white border border-neutral-200 rounded-xl p-6 max-w-xl">

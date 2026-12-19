@@ -86,8 +86,9 @@
 
           <nav class="hidden md:flex items-center gap-7" aria-label="Điều hướng chính">
             ${navItem('index.html', 'Trang chủ', 'home')}
-            ${navItem('vehicles.html', 'Danh sách xe', 'vehicles')}
-            ${navItem('my-bookings.html', 'Đơn thuê của tôi', 'bookings')}
+            ${navItem('vehicles.html', 'Thuê xe', 'vehicles')}
+            ${navItem('buy-vehicles.html', 'Mua xe', 'buy')}
+            ${navItem('my-bookings.html', 'Đơn của tôi', 'bookings')}
             ${navItem('contact.html', 'Liên hệ', 'contact')}
           </nav>
 
@@ -103,8 +104,9 @@
         <div id="mobile-menu-panel" class="hidden md:hidden border-t border-neutral-200 bg-white px-4 py-3">
           <nav class="flex flex-col gap-1">
             <a href="index.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'home' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Trang chủ</a>
-            <a href="vehicles.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'vehicles' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Danh sách xe</a>
-            <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'bookings' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Đơn thuê của tôi</a>
+            <a href="vehicles.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'vehicles' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Thuê xe</a>
+            <a href="buy-vehicles.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'buy' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Mua xe</a>
+            <a href="my-bookings.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'bookings' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Đơn của tôi</a>
             <a href="contact.html" class="px-3 py-2.5 text-sm font-medium rounded-lg ${activePage === 'contact' ? 'bg-emerald-50 text-[#10a352]' : 'text-neutral-800 hover:bg-neutral-100'}">Liên hệ</a>
           </nav>
           ${authMobile}
@@ -160,7 +162,7 @@
                 <span class="text-xl font-bold tracking-tight text-neutral-900">MiCar</span>
               </a>
               <p class="text-sm text-neutral-600 leading-relaxed mb-4">
-                Nền tảng cho thuê xe tự lái và có tài xế minh bạch, nhanh gọn tại TP.HCM, Hà Nội, Đà Nẵng và Đà Lạt.
+                Nền tảng mua bán và cho thuê xe ô tô minh bạch, nhanh gọn tại TP.HCM, Hà Nội, Đà Nẵng và Đà Lạt.
               </p>
               <div class="text-sm text-neutral-700 space-y-1">
                 <p><span class="font-semibold">Tổng đài:</span> 1900 6868 (07:00 – 22:00)</p>
@@ -169,12 +171,12 @@
             </div>
 
             <div>
-              <h3 class="text-sm font-semibold text-neutral-900 mb-3">Dành cho khách thuê</h3>
+              <h3 class="text-sm font-semibold text-neutral-900 mb-3">Dịch vụ xe</h3>
               <ul class="space-y-2.5 text-sm text-neutral-600">
-                <li><a href="vehicles.html" class="hover:text-[#10a352]">Tìm xe tự lái</a></li>
-                <li><a href="vehicles.html?noDeposit=1" class="hover:text-[#10a352]">Xe miễn thế chấp</a></li>
-                <li><a href="vehicles.html?fuel=%C4%90i%E1%BB%87n" class="hover:text-[#10a352]">Thuê xe điện</a></li>
-                <li><a href="my-bookings.html" class="hover:text-[#10a352]">Quản lý đơn thuê</a></li>
+                <li><a href="vehicles.html" class="hover:text-[#10a352]">Thuê xe tự lái</a></li>
+                <li><a href="buy-vehicles.html" class="hover:text-[#10a352]">Mua xe mới & xe lướt</a></li>
+                <li><a href="buy-vehicles.html?installment=1" class="hover:text-[#10a352]">Mua xe trả góp</a></li>
+                <li><a href="my-bookings.html" class="hover:text-[#10a352]">Quản lý đơn thuê & mua</a></li>
               </ul>
             </div>
 
@@ -270,6 +272,75 @@
     `;
   }
 
+  function renderSaleCarCard(car) {
+    const fav = window.MiCar.isSaleFavorite(car.id);
+    const detailHref = `buy-detail.html?id=${encodeURIComponent(car.id)}`;
+    const imgSrc = (car.images && car.images[0]) || '';
+    const isNew = car.condition === 'new';
+    const monthly = car.installmentAvailable
+      ? window.MiCar.calcMonthlyInstallment(car.price, car.minDownPaymentPercent || 30, 60)
+      : 0;
+
+    return `
+      <article class="car-card bg-white border border-neutral-200 rounded-xl overflow-hidden flex flex-col">
+        <div class="relative aspect-[4/3] bg-neutral-100 overflow-hidden">
+          <a href="${detailHref}" class="block w-full h-full">
+            <img
+              src="${esc(imgSrc)}"
+              alt="${esc(car.name)}"
+              loading="lazy"
+              class="car-thumb w-full h-full object-cover"
+              onerror="this.src='https://placehold.co/640x480/f3f4f6/6b7280?text=${encodeURIComponent(car.brand)}'"
+            />
+          </a>
+          <button
+            type="button"
+            data-sale-fav-btn="${esc(car.id)}"
+            aria-label="${fav ? 'Bỏ yêu thích' : 'Lưu xe yêu thích'}"
+            class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 border border-neutral-200/80 flex items-center justify-center text-neutral-700 hover:bg-white shadow-sm transition-colors"
+          >
+            ${fav ? ICONS.heartFilled : ICONS.heart}
+          </button>
+          <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+              isNew ? 'bg-[#10a352] text-white' : 'bg-neutral-900/85 text-white'
+            }">${esc(car.conditionLabel)}</span>
+            ${car.inspectionPassed ? `<span class="px-2 py-0.5 rounded-md bg-white/95 text-neutral-800 text-[11px] font-medium">Đã kiểm định</span>` : ''}
+          </div>
+        </div>
+
+        <a href="${detailHref}" class="p-3.5 flex flex-col flex-1">
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <span class="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 text-[11px] font-medium">${car.year}</span>
+            <span class="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 text-[11px] font-medium">${isNew ? '0 km' : car.odo.toLocaleString('vi-VN') + ' km'}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-[#0d8a44] text-[11px] font-medium">${esc(car.transmission)}</span>
+          </div>
+
+          <h3 class="text-[15px] font-bold text-neutral-900 leading-snug mb-1.5 line-clamp-1">${esc(car.name)}</h3>
+
+          <div class="flex items-center gap-1 text-xs text-neutral-500 mb-3">
+            ${ICONS.pin}
+            <span class="truncate">${esc(car.district)}, ${esc(car.city)}</span>
+          </div>
+
+          <div class="mt-auto pt-2.5 border-t border-neutral-100 flex items-end justify-between gap-2">
+            <div class="text-xs text-neutral-500 leading-tight">
+              ${
+                monthly
+                  ? `<span class="block text-[11px]">Trả góp từ</span><span class="font-semibold text-neutral-800">${window.MiCar.formatShortPrice(monthly)}/th</span>`
+                  : `<span>${esc(car.fuel)}</span>`
+              }
+            </div>
+            <div class="text-right leading-tight">
+              ${car.originalPrice > car.price ? `<span class="block text-[11px] text-neutral-400 line-through">${window.MiCar.formatSalePrice(car.originalPrice)}</span>` : ''}
+              <span class="text-base font-bold text-[#10a352]">${window.MiCar.formatSalePrice(car.price)}</span>
+            </div>
+          </div>
+        </a>
+      </article>
+    `;
+  }
+
   function bindFavoriteButtons(root = document, onToggle = null) {
     root.querySelectorAll('[data-fav-btn]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
@@ -277,6 +348,20 @@
         e.stopPropagation();
         const carId = btn.getAttribute('data-fav-btn');
         const nowFav = window.MiCar.toggleFavorite(carId);
+        btn.innerHTML = nowFav ? ICONS.heartFilled : ICONS.heart;
+        btn.setAttribute('aria-label', nowFav ? 'Bỏ yêu thích' : 'Lưu xe yêu thích');
+        if (typeof onToggle === 'function') onToggle(carId, nowFav);
+      });
+    });
+  }
+
+  function bindSaleFavoriteButtons(root = document, onToggle = null) {
+    root.querySelectorAll('[data-sale-fav-btn]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const carId = btn.getAttribute('data-sale-fav-btn');
+        const nowFav = window.MiCar.toggleSaleFavorite(carId);
         btn.innerHTML = nowFav ? ICONS.heartFilled : ICONS.heart;
         btn.setAttribute('aria-label', nowFav ? 'Bỏ yêu thích' : 'Lưu xe yêu thích');
         if (typeof onToggle === 'function') onToggle(carId, nowFav);
@@ -308,7 +393,7 @@
         <nav class="space-y-1">
           ${item('profile.html', 'Thông tin cá nhân', 'info')}
           ${item('profile.html?tab=license', 'GPLX & CCCD', 'license')}
-          ${item('my-bookings.html', 'Đơn thuê của tôi', 'bookings')}
+          ${item('my-bookings.html', 'Đơn thuê & mua', 'bookings')}
           ${item('profile.html?tab=favorites', 'Xe yêu thích', 'favorites')}
           ${item('profile.html?tab=password', 'Đổi mật khẩu', 'password')}
         </nav>
@@ -341,7 +426,9 @@
     renderHeader,
     renderFooter,
     renderCarCard,
+    renderSaleCarCard,
     bindFavoriteButtons,
+    bindSaleFavoriteButtons,
     renderAccountSidebar,
     statusMeta,
   };
