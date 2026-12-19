@@ -164,11 +164,24 @@
 
   function login(identifier, password) {
     const idNorm = String(identifier || '').trim().toLowerCase().replace(/\s+/g, '');
+    const nameNorm = String(identifier || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
     const users = getUsersDB();
     const found = users.find((u) => {
       const emailMatch = (u.email || '').toLowerCase() === idNorm;
       const phoneMatch = (u.phone || '').replace(/\s+/g, '') === idNorm;
-      const nameMatch = (u.fullName || '').toLowerCase().replace(/\s+/g, '') === idNorm;
+      const nameMatch = (u.fullName || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '') === nameNorm;
       return (emailMatch || phoneMatch || nameMatch) && u.password === password;
     });
     if (!found) {
