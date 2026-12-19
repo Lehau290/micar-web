@@ -185,6 +185,7 @@
                       <span class="text-xs text-neutral-500 ml-1">(Cọc 30%: ${MiCar.formatVND(b.depositAmount)})</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                      ${b.deliveryMode === 'delivery' ? `<a href="delivery-tracking.html?id=${encodeURIComponent(b.id)}" class="px-3.5 py-1.5 rounded-lg bg-emerald-50 text-[#0d8a44] hover:bg-emerald-100 text-xs font-semibold">Theo dõi giao xe</a>` : ''}
                       <button type="button" data-detail-id="${esc(b.id)}" class="px-3.5 py-1.5 rounded-lg border border-neutral-300 hover:border-neutral-400 text-xs font-semibold text-neutral-800">
                         Chi tiết
                       </button>

@@ -433,6 +433,7 @@
 
         <div class="mt-6 flex flex-wrap justify-center gap-3">
           <a href="my-bookings.html" class="px-5 py-2.5 rounded-lg bg-[#10a352] hover:bg-[#0d8a44] text-white text-sm font-semibold">Xem đơn thuê của tôi</a>
+          ${booking.deliveryMode === 'delivery' ? `<a href="delivery-tracking.html?id=${encodeURIComponent(booking.id)}" class="px-5 py-2.5 rounded-lg border border-neutral-300 hover:bg-neutral-50 text-sm font-semibold">Theo dõi giao xe</a>` : ''}
           <a href="index.html" class="px-5 py-2.5 rounded-lg border border-neutral-300 hover:border-neutral-400 text-neutral-800 text-sm font-semibold">Về trang chủ</a>
         </div>
       `;
