@@ -161,7 +161,6 @@
           </div>
         </div>
 
-        <div id="active-mode-banner" class="hidden mb-4 px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-[#0d8a44]"></div>
 
         <div id="vehicles-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 
@@ -195,7 +194,6 @@
       city: params.get('city') || '',
       pickup: params.get('pickup') || defaults.pickupDate,
       returnDate: params.get('return') || defaults.returnDate,
-      mode: params.get('mode') || '',
       keyword: params.get('q') || '',
       maxPrice: 2500000,
       bodyTypes: new Set(),
@@ -220,15 +218,6 @@
     topReturn.value = state.returnDate;
     topPickup.min = MiCar.toISODate(new Date());
     topReturn.min = state.pickup;
-
-    if (state.mode === 'driver' || state.mode === 'long') {
-      const banner = document.getElementById('active-mode-banner');
-      banner.classList.remove('hidden');
-      banner.textContent =
-        state.mode === 'driver'
-          ? 'Đang xem các mẫu xe hỗ trợ hình thức thuê có tài xế.'
-          : 'Đang xem các mẫu xe phù hợp thuê dài hạn theo tuần/tháng (giá ưu đãi).';
-    }
 
     // Build brand checkboxes
     const allBrands = [...new Set(MICAR_DATA.vehicles.map((v) => v.brand))].sort();

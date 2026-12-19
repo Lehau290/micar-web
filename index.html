@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MiCar — Thuê xe tự lái & có tài xế minh bạch, nhanh gọn</title>
+  <title>MiCar — Thuê xe tự lái minh bạch, nhanh gọn</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -34,34 +34,8 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
         <div class="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
           <!-- Tabs -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 border-b border-neutral-200 bg-neutral-50/70" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              data-mode="self"
-              aria-selected="true"
-              class="search-tab py-3.5 text-sm font-semibold text-[#10a352] bg-white border-b-2 border-[#10a352] transition-colors"
-            >
-              Xe tự lái
-            </button>
-            <button
-              type="button"
-              role="tab"
-              data-mode="driver"
-              aria-selected="false"
-              class="search-tab py-3.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 border-b-2 border-transparent transition-colors"
-            >
-              Xe có tài xế
-            </button>
-            <button
-              type="button"
-              role="tab"
-              data-mode="long"
-              aria-selected="false"
-              class="search-tab py-3.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 border-b-2 border-transparent transition-colors"
-            >
-              Thuê dài hạn
-            </button>
+          <div class="border-b border-neutral-200 bg-neutral-50/70 px-4 py-3.5">
+            <h2 class="text-sm font-semibold text-[#10a352]">Thuê xe tự lái</h2>
           </div>
 
           <form id="hero-search-form" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-end">
@@ -296,22 +270,7 @@
       returnInput.min = pickupInput.value;
     });
 
-    // Mode tabs
-    let searchMode = 'self';
     const rentForm = document.getElementById('hero-search-form');
-    document.querySelectorAll('.search-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        searchMode = tab.dataset.mode;
-        document.querySelectorAll('.search-tab').forEach((t) => {
-          const active = t === tab;
-          t.setAttribute('aria-selected', String(active));
-          t.className = active
-            ? 'search-tab py-3.5 text-sm font-semibold text-[#10a352] bg-white border-b-2 border-[#10a352] transition-colors'
-            : 'search-tab py-3.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 border-b-2 border-transparent transition-colors';
-        });
-      });
-    });
-
     rentForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const params = new URLSearchParams();
@@ -319,7 +278,6 @@
       if (city) params.set('city', city);
       if (pickupInput.value) params.set('pickup', pickupInput.value);
       if (returnInput.value) params.set('return', returnInput.value);
-      if (searchMode !== 'self') params.set('mode', searchMode);
       window.location.href = 'vehicles.html?' + params.toString();
     });
 
